@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Premium Әдеттер Трекері</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        /* ==================== АЙНЫМАЛЫЛАР ЖӘНЕ ТАҚЫРЫПТАР ==================== */
+        :root {
+            --bg-color: #f8fafc; --text-main: #0f172a; --text-muted: #475569;
+            --primary: #6366f1; --primary-hover: #4f46e5; --primary-glow: rgba(99, 102, 241, 0.4);
+            --danger: #ef4444; --success: #10b981; --warning: #f59e0b;
+            --glass-bg: rgba(255, 255, 255, 0.6); --glass-border-top: rgba(255, 255, 255, 0.8);
+            --glass-border-right: rgba(255, 255, 255, 0.2); --glass-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.07);
+            --glass-blur: blur(28px) saturate(180%); --ring-track: rgba(255,255,255,0.5);
+            --input-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(0, 0, 0, 0.05);
+            --orb-1: #c7d2fe; --orb-2: #fbcfe8; --orb-3: #bbf7d0;
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1); --smooth: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        [data-theme="dark"] {
+            --bg-color: #0b1120; --text-main: #f8fafc; --text-muted: #94a3b8;
+            --primary: #818cf8; --primary-hover: #6366f1; --primary-glow: rgba(129, 140, 248, 0.4);
+            --danger: #f87171; --success: #34d399; --warning: #fbbf24;
+            --glass-bg: rgba(17, 25, 40, 0.45); --glass-border-top: rgba(255, 255, 255, 0.15);
+            --glass-border-right: rgba(255, 255, 255, 0.05); --glass-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255,255,255,0.02);
+            --glass-blur: blur(32px) saturate(200%); --ring-track: rgba(255,255,255,0.1);
+            --input-bg: rgba(0, 0, 0, 0.25); --hover-bg: rgba(255, 255, 255, 0.1);
+            --orb-1: #312e81; --orb-2: #831843; --orb-3: #064e3b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; overflow-x: hidden; transition: background-color 0.4s var(--smooth); }
+        button, input { outline: none; border: none; font-family: inherit; } ul { list-style: none; } a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(150,150,150,0.3); border-radius: 10px; }
+
+        .background-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg-color); will-change: background; transform: translateZ(0); }
+        .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.8; animation: floatOrb 25s infinite alternate ease-in-out; will-change: transform; transform: translateZ(0); }
+        .orb-1 { width: 50vw; height: 50vw; top: -10%; left: -10%; background: var(--orb-1); }
+        .orb-2 { width: 40vw; height: 40vw; bottom: -10%; right: -5%; background: var(--orb-2); animation-delay: -5s; }
+        .orb-3 { width: 35vw; height: 35vw; top: 40%; left: 30%; background: var(--orb-3); animation-delay: -10s; }
+        @keyframes floatOrb { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(5vw, 5vh, 0) scale(1.1); } 100% { transform: translate3d(-5vw, 8vh, 0) scale(0.9); } }
+
+        .glass { background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-top: 1px solid var(--glass-border-top); border-left: 1px solid var(--glass-border-top); border-bottom: 1px solid var(--glass-border-right); border-right: 1px solid var(--glass-border-right); border-radius: 24px; box-shadow: var(--glass-shadow); will-change: transform, box-shadow; transform: translateZ(0); transition: transform 0.4s var(--spring), box-shadow 0.4s var(--smooth); }
+        
+        .btn-primary { background: var(--primary); color: white; padding: 14px 28px; border-radius: 16px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; justify-content: center; box-shadow: 0 4px 15px var(--primary-glow); cursor: pointer; will-change: transform, box-shadow; transform: translateZ(0); transition: all 0.3s var(--spring); }
+        .btn-primary:hover { transform: scale(1.03) translateZ(0); box-shadow: 0 8px 25px var(--primary-glow); }
+        .btn-primary:active { transform: scale(0.95) translateZ(0); box-shadow: 0 2px 10px var(--primary-glow); }
+
+        .btn-secondary { background: var(--hover-bg); color: var(--text-main); padding: 14px 28px; border-radius: 16px; font-weight: 600; font-size: 15px; cursor: pointer; will-change: transform, background; transform: translateZ(0); transition: all 0.3s var(--spring); }
+        .btn-secondary:hover { background: rgba(150, 150, 150, 0.2); transform: scale(1.03) translateZ(0); }
+        .btn-secondary:active { transform: scale(0.95) translateZ(0); }
+
+        .btn-icon { padding: 12px; border-radius: 16px; color: var(--text-main); background: var(--input-bg); cursor: pointer; border-top: 1px solid var(--glass-border-top); border-left: 1px solid var(--glass-border-top); will-change: transform; transform: translateZ(0); transition: all 0.3s var(--spring); }
+        .btn-icon:hover { transform: scale(1.1) translateZ(0); background: var(--hover-bg); }
+        .btn-icon:active { transform: scale(0.9) translateZ(0); }
+        .btn-icon.active { color: var(--primary); background: var(--primary-glow); border-color: var(--primary); }
+        .btn-icon.muted i { opacity: 0.5; }
+
+        /* Dropdowns */
+        .custom-select-wrapper { position: relative; width: 240px; z-index: 50; }
+        .custom-select { background: var(--input-bg); border: 1px solid var(--glass-border-top); color: var(--text-main); padding: 12px 20px; border-radius: 16px; font-size: 15px; font-weight: 500; cursor: pointer; backdrop-filter: blur(10px); display: flex; justify-content: space-between; align-items: center; transition: all 0.3s var(--spring); }
+        .custom-select:hover { border-color: rgba(255,255,255,0.4); }
+        .custom-select:active { transform: scale(0.96); }
+        .custom-select i { font-size: 16px; transition: transform 0.3s var(--spring); }
+        .custom-select-wrapper.active .custom-select i { transform: rotate(180deg); }
+        .select-items { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-top); border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); overflow: hidden; opacity: 0; visibility: hidden; transform-origin: top center; transform: translateY(-15px) scale(0.95); transition: all 0.4s var(--spring); }
+        .custom-select-wrapper.active .select-items { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        .select-item { padding: 14px 20px; cursor: pointer; font-weight: 500; font-size: 15px; transition: background 0.2s; }
+        .select-item:hover { background: var(--hover-bg); }
+
+        /* Layout & Sidebar Profile */
+        .app-container { display: flex; width: 100%; max-width: 1600px; margin: 0 auto; z-index: 1; }
+        .sidebar { width: 280px; margin: 24px; padding: 32px 24px; display: flex; flex-direction: column; gap: 32px; position: fixed; height: calc(100vh - 48px); z-index: 10; }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .logo i { color: var(--primary); font-size: 32px; filter: drop-shadow(0 0 10px var(--primary-glow)); }
+        
+        /* Level System UI */
+        .user-profile { padding: 16px; background: var(--input-bg); border-radius: 20px; border: 1px solid var(--glass-border-top); display: flex; flex-direction: column; gap: 12px; transition: all 0.3s var(--spring); }
+        .user-profile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .level-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+        .level-badge { background: linear-gradient(135deg, var(--primary), #d946ef); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 18px; }
+        .xp-text { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .xp-bar-container { width: 100%; height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; overflow: hidden; position: relative; }
+        .xp-bar { height: 100%; background: linear-gradient(90deg, var(--primary), #d946ef); border-radius: 4px; transition: width 0.8s var(--spring); width: 0%; box-shadow: 0 0 10px var(--primary-glow); }
+
+        .nav-links { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 16px; color: var(--text-muted); font-weight: 600; transition: all 0.3s var(--spring); }
+        .nav-item:hover { color: var(--text-main); background: var(--hover-bg); transform: translateX(5px); }
+        .nav-item.active { background: var(--primary-glow); color: var(--text-main); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 0 20px rgba(255,255,255,0.05); }
+        .nav-item i { font-size: 22px; }
+        .main-content { flex: 1; margin-left: 328px; padding: 32px 48px; display: flex; flex-direction: column; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
+        .greeting h1 { font-size: 32px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px;}
+        .greeting p { color: var(--text-muted); font-size: 16px; font-weight: 500;}
+        .topbar-actions { display: flex; align-items: center; gap: 16px; }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: glassFadeIn 0.5s var(--spring) forwards; }
+        @keyframes glassFadeIn { from { opacity: 0; transform: translateY(20px) scale(0.98); filter: blur(10px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+
+        /* Dashboard */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px; }
+        .stat-card { padding: 24px; display: flex; align-items: center; gap: 20px; transition: transform 0.3s var(--spring), box-shadow 0.3s; }
+        .stat-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .stat-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; border-top: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .stat-info h3 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+        .stat-info p { color: var(--text-muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+        .dashboard-main { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 32px;}
+        
+        .chart-container { padding: 32px; }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        .bar-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 220px; gap: 16px; }
+        .bar-col { display: flex; flex-direction: column; align-items: center; gap: 16px; flex: 1; height: 100%; justify-content: flex-end; }
+        .bar-wrapper { width: 100%; max-width: 48px; height: 100%; background: var(--input-bg); border-radius: 12px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); box-shadow: inset 0 4px 10px rgba(0,0,0,0.1); }
+        .bar-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to top, var(--primary), #d946ef); border-radius: 12px; box-shadow: 0 -4px 15px var(--primary-glow); transform-origin: bottom; transform: scaleY(0); transition: transform 1.2s var(--spring); }
+        .bar-col span { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+        
+        .progress-container { padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .circular-progress { position: relative; width: 180px; height: 180px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15)); }
+        .circular-progress svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .circular-progress circle { fill: none; stroke-width: 14; stroke-linecap: round; }
+        .progress-track { stroke: var(--ring-track); }
+        .progress-fill { stroke: url(#gradient); stroke-dasharray: 502; stroke-dashoffset: 502; transition: stroke-dashoffset 1.5s var(--spring); }
+        .progress-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .progress-text h3 { font-size: 36px; font-weight: 700; }
+        .progress-text p { font-size: 13px; color: var(--text-muted); font-weight: 500;}
+
+        /* Жетістіктер (Achievements) */
+        .achievements-section { padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+        .achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+        .badge-card { padding: 20px; background: var(--input-bg); border-radius: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; border: 1px solid var(--glass-border-top); transition: all 0.3s var(--spring); }
+        .badge-card.locked { opacity: 0.5; filter: grayscale(100%); }
+        .badge-card.unlocked { box-shadow: 0 10px 20px rgba(0,0,0,0.1), inset 0 0 10px var(--primary-glow); border-color: var(--primary); }
+        .badge-card.unlocked:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 30px var(--primary-glow); }
+        .badge-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--hover-bg); }
+        .badge-card.unlocked .badge-icon { background: linear-gradient(135deg, var(--warning), #fb923c); color: white; box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4); border: 2px solid rgba(255,255,255,0.5); }
+        .badge-card.locked .badge-icon i { opacity: 0.5; }
+        .badge-info h4 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+        .badge-info p { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+        /* Habits List */
+        .controls-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+        .search-filter { display: flex; gap: 16px; flex: 1; flex-wrap: wrap;}
+        .search-box { display: flex; align-items: center; gap: 12px; background: var(--input-bg); border: 1px solid var(--glass-border-top); padding: 12px 20px; border-radius: 16px; flex: 1; min-width: 250px; transition: all 0.3s var(--smooth); }
+        .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .search-box input { background: transparent; border: none; color: var(--text-main); width: 100%; font-size: 15px; font-weight: 500; }
+        .search-box input::placeholder { color: var(--text-muted); }
+
+        .habits-list { display: flex; flex-direction: column; gap: 16px; }
+        
+        /* Drag & Drop */
+        .habit-card { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; background: var(--glass-bg); }
+        .habit-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .habit-card.draggable { cursor: grab; } .habit-card.draggable:active { cursor: grabbing; }
+        .habit-card.dragging { opacity: 0.4; transform: scale(0.98); box-shadow: 0 5px 15px rgba(0,0,0,0.2); border: 1px dashed var(--primary); z-index: 50; }
+        .habit-card.drag-over { border-top: 4px solid var(--primary); padding-top: 16px; }
+        
+        .drag-handle { color: var(--text-muted); font-size: 24px; cursor: inherit; display: flex; align-items: center; justify-content: center; padding: 4px; border-radius: 8px; margin-right: 8px; transition: background 0.2s; }
+        .drag-handle:hover { background: var(--hover-bg); color: var(--text-main); }
+        .drag-disabled .drag-handle { opacity: 0.2; cursor: not-allowed; }
+
+        .habit-header { display: flex; justify-content: space-between; align-items: center; }
+        .habit-title-group { display: flex; align-items: center; }
+        .habit-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.2); border-top: 1px solid rgba(255,255,255,0.4); margin-right: 16px; }
+        .habit-info h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+        .habit-info p { font-size: 13px; color: var(--text-muted); font-weight: 500;}
+        .habit-actions { display: flex; gap: 8px; opacity: 0; transition: opacity 0.3s; }
+        .habit-card:hover .habit-actions { opacity: 1; }
+        
+        .habit-stats { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-muted); font-weight: 600; padding-left: 40px;}
+        .streak-badge { display: flex; align-items: center; gap: 6px; background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.2); }
+
+        .check-area { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .check-area span { font-size: 14px; font-weight: 600; transition: color 0.3s; }
+        .checkbox-wrapper { position: relative; width: 36px; height: 36px; }
+        .checkbox-wrapper input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .checkmark { position: absolute; top: 0; left: 0; width: 36px; height: 36px; background: var(--input-bg); border: 2px solid rgba(255,255,255,0.2); border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s var(--spring); }
+        .checkmark i { color: white; font-size: 20px; opacity: 0; transform: scale(0.5); transition: all 0.3s var(--spring); }
+        .checkbox-wrapper input:checked ~ .checkmark { background: var(--success); border-color: var(--success); box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); animation: popCheck 0.5s var(--spring); }
+        .checkbox-wrapper input:checked ~ .checkmark i { opacity: 1; transform: scale(1); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));}
+        @keyframes popCheck { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 80px 20px; color: var(--text-muted); }
+        .empty-state i { font-size: 64px; margin-bottom: 20px; opacity: 0.5; }
+        .empty-state h3 { font-size: 22px; color: var(--text-main); margin-bottom: 8px; font-weight: 600;}
+
+        /* Modals */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; visibility: hidden; transition: all 0.4s var(--smooth); }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content { width: 100%; max-width: 500px; padding: 32px; transform: translateY(40px) scale(0.9); transition: all 0.5s var(--spring); }
+        .modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .modal-header h2 { font-size: 22px; font-weight: 700; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+        .form-control { width: 100%; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.1); border-top: 1px solid rgba(255,255,255,0.2); color: var(--text-main); padding: 14px 20px; border-radius: 14px; font-size: 15px; transition: all 0.3s var(--spring); outline: none; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-glow); }
+        .color-picker, .icon-picker { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+        .color-option { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.3s var(--spring); }
+        .color-option.selected { transform: scale(1.25); border-color: white; box-shadow: 0 0 15px currentColor; }
+        .icon-option { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: var(--input-bg); transition: all 0.3s var(--spring); }
+        .icon-option:hover { transform: translateY(-3px) scale(1.05); background: var(--hover-bg); }
+        .icon-option.selected { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 15px var(--primary-glow); transform: scale(1.1);}
+        .modal-footer { display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 32px; width: 100%; flex-wrap: nowrap; }
+
+        /* Toasts (Кәдімгі және Жетістік) */
+        #toast-container { position: fixed; bottom: 40px; right: 40px; display: flex; flex-direction: column; gap: 16px; z-index: 200; }
+        .toast { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-radius: 16px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-top); border-left: 4px solid var(--primary); box-shadow: 0 15px 35px rgba(0,0,0,0.2); color: var(--text-main); font-weight: 600; animation: toastIn 0.5s var(--spring) forwards; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.danger { border-left-color: var(--danger); }
+        .toast.achievement { background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(217,70,239,0.2)); border-left: 4px solid var(--warning); border-top: 1px solid rgba(255,255,255,0.5); backdrop-filter: blur(20px); }
+        .toast i { font-size: 24px; }
+        .toast.success i { color: var(--success); filter: drop-shadow(0 0 5px var(--success));}
+        .toast.achievement i { color: var(--warning); filter: drop-shadow(0 0 8px var(--warning)); font-size: 32px;}
+        .toast-content { display: flex; flex-direction: column; }
+        .toast-title { font-size: 13px; color: var(--warning); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 2px;}
+        
+        @keyframes toastIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(120%); opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="background-orbs">
+        <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+    </div>
+    <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+      <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1" /><stop offset="100%" stop-color="#d946ef" /></linearGradient>
+    </svg>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="logo">
+                <i class="ph-fill ph-infinity"></i>
+                <span>Aura<span style="background: linear-gradient(135deg, var(--primary), #d946ef); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Habit</span></span>
+            </div>
+            
+            <!-- Профиль және Деңгей (ЖАҢА) -->
+            <div class="user-profile">
+                <div class="level-header">
+                    <span>Деңгей</span>
+                    <span class="level-badge" id="user-lvl">1</span>
+                </div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar" id="user-xp-bar"></div>
+                </div>
+                <p class="xp-text"><span id="user-xp-current">0</span> / <span id="user-xp-next">100</span> XP</p>
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="#" class="nav-item active" data-target="dashboard"><i class="ph ph-squares-four"></i><span>Бақылау тақтасы</span></a></li>
+                <li><a href="#" class="nav-item" data-target="habits"><i class="ph ph-list-checks"></i><span>Менің әдеттерім</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="greeting">
+                    <h1 id="greeting-text">Қайырлы таң!</h1>
+                    <p>Бүгінгі күнді тиімді өткізейік.</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="sound-toggle" title="Дыбысты қосу/өшіру"><i class="ph ph-speaker-high"></i></button>
+                    <button class="btn-icon" id="theme-toggle" title="Тақырыпты ауыстыру"><i class="ph ph-moon"></i></button>
+                    <button class="btn-primary" onclick="openHabitModal()"><i class="ph ph-plus-circle"></i> Жаңа әдет</button>
+                </div>
+            </header>
+
+            <section id="view-dashboard" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card glass"><div class="stat-icon"><i class="ph ph-target"></i></div><div class="stat-info"><h3 id="stat-total">0</h3><p>Барлық әдеттер</p></div></div>
+                    <div class="stat-card glass"><div class="stat-icon"><i class="ph ph-check-circle"></i></div><div class="stat-info"><h3 id="stat-completed">0</h3><p>Бүгін орындалды</p></div></div>
+                    <div class="stat-card glass"><div class="stat-icon"><i class="ph ph-fire"></i></div><div class="stat-info"><h3 id="stat-streak">0</h3><p>Үздік серия</p></div></div>
+                </div>
+                <div class="dashboard-main">
+                    <div class="chart-container glass">
+                        <div class="chart-header"><h2>Соңғы 7 күн</h2></div><div class="bar-chart" id="weekly-chart"></div>
+                    </div>
+                    <div class="progress-container glass">
+                        <h2>Бүгінгі прогресс</h2>
+                        <div class="circular-progress">
+                            <svg><circle class="progress-track" cx="90" cy="90" r="80"></circle><circle class="progress-fill" id="daily-progress-ring" cx="90" cy="90" r="80"></circle></svg>
+                            <div class="progress-text"><h3 id="daily-progress-text">0%</h3><p>Орындалды</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Жетістіктер тақтасы (ЖАҢА) -->
+                <div class="achievements-section glass">
+                    <h2>Жетістіктер (Тапсырмалар)</h2>
+                    <div class="achievements-grid" id="achievements-grid">
+                        <!-- Жетістіктер осы жерге JS арқылы түседі -->
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-habits" class="view-section">
+                <div class="controls-bar">
+                    <div class="search-filter">
+                        <div class="search-box">
+                            <i class="ph ph-magnifying-glass text-muted"></i><input type="text" id="search-input" placeholder="Әдеттерді іздеу...">
+                        </div>
+                        <div class="custom-select-wrapper" id="filter-dropdown" data-type="filter">
+                            <div class="custom-select"><span class="selected-text">Барлық әдеттер</span><i class="ph ph-caret-down"></i></div>
+                            <div class="select-items">
+                                <div class="select-item" data-value="all">Барлық әдеттер</div>
+                                <div class="select-item" data-value="completed">Бүгін орындалғандар</div>
+                                <div class="select-item" data-value="pending">Бүгін күтілуде</div>
+                            </div>
+                        </div>
+                        <div class="custom-select-wrapper" id="sort-dropdown" data-type="sort">
+                            <div class="custom-select"><span class="selected-text">Қолмен реттеу</span><i class="ph ph-caret-down"></i></div>
+                            <div class="select-items">
+                                <div class="select-item" data-value="manual">Қолмен реттеу</div>
+                                <div class="select-item" data-value="name">Аты бойынша</div>
+                                <div class="select-item" data-value="streak">Серия бойынша</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="habits-list" id="habits-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="habit-modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2 id="modal-title">Жаңа әдет</h2>
+                <button class="btn-icon" onclick="closeModal('habit-modal')" style="border:none; background: transparent; padding: 8px;"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="habit-form">
+                <input type="hidden" id="habit-id">
+                <div class="form-group"><label>Әдет атауы</label><input type="text" id="habit-name" class="form-control" placeholder="Мысалы: 30 минут кітап оқу" required></div>
+                <div class="form-group"><label>Санат</label><input type="text" id="habit-category" class="form-control" placeholder="Мысалы: Жеке даму"></div>
+                <div class="form-group">
+                    <label>Түс</label>
+                    <div class="color-picker" id="color-picker">
+                        <div class="color-option selected" data-color="#3b82f6" style="background:#3b82f6; color:#3b82f6"></div>
+                        <div class="color-option" data-color="#10b981" style="background:#10b981; color:#10b981"></div>
+                        <div class="color-option" data-color="#8b5cf6" style="background:#8b5cf6; color:#8b5cf6"></div>
+                        <div class="color-option" data-color="#ec4899" style="background:#ec4899; color:#ec4899"></div>
+                        <div class="color-option" data-color="#f59e0b" style="background:#f59e0b; color:#f59e0b"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Белгіше</label>
+                    <div class="icon-picker" id="icon-picker">
+                        <div class="icon-option selected" data-icon="book-open"><i class="ph ph-book-open"></i></div>
+                        <div class="icon-option" data-icon="barbell"><i class="ph ph-barbell"></i></div>
+                        <div class="icon-option" data-icon="drop"><i class="ph ph-drop"></i></div>
+                        <div class="icon-option" data-icon="moon"><i class="ph ph-moon"></i></div>
+                        <div class="icon-option" data-icon="music-notes"><i class="ph ph-music-notes"></i></div>
+                        <div class="icon-option" data-icon="brain"><i class="ph ph-brain"></i></div>
+                        <div class="icon-option" data-icon="star"><i class="ph ph-star"></i></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn-secondary" onclick="closeModal('habit-modal')">Болдырмау</button><button type="submit" class="btn-primary">Сақтау</button></div>
+            </form>
+        </div>
+    </div>
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-content glass" style="max-width: 400px; text-align: center;">
+            <i class="ph ph-warning-circle" style="font-size: 64px; color: var(--danger); margin-bottom: 20px;"></i>
+            <h2>Әдетті жою?</h2><p style="color: var(--text-muted); margin: 12px 0 32px;">Барлық серия деректері жойылады.</p>
+            <div class="modal-footer" style="justify-content: center; margin-top: 0;"><button class="btn-secondary" onclick="closeModal('confirm-modal')">Болдырмау</button><button class="btn-primary" id="confirm-delete-btn" style="background: var(--danger);">Жою</button></div>
+        </div>
+    </div>
+    <div id="toast-container"></div>
+
+    <script>
+        let habits = JSON.parse(localStorage.getItem('aura_habits_kk')) || [];
+        let currentTheme = localStorage.getItem('aura_theme_kk') || 'dark';
+        let isSoundEnabled = localStorage.getItem('aura_sound') !== 'false';
+        
+        // --- Геймификация Деректері (ЖАҢА) ---
+        let userStats = JSON.parse(localStorage.getItem('aura_stats_kk')) || { xp: 0, level: 1, achievements: [] };
+        const ACHIEVEMENTS_DATA = [
+            { id: 'first_habit', title: 'Бастаушы', desc: 'Алғашқы әдетті қостыңыз', icon: 'egg' },
+            { id: 'first_done', title: 'Алғашқы қадам', desc: 'Бірінші әдетті орындадыңыз', icon: 'check-circle' },
+            { id: 'streak_3', title: 'Жақсы екпін', desc: '3 күн қатарынан орындалды', icon: 'lightning' },
+            { id: 'streak_7', title: 'Отты апта', desc: '7 күн қатарынан үзбедіңіз', icon: 'fire' },
+            { id: 'level_5', title: 'Тәжірибелі', desc: '5-ші деңгейге жеттіңіз', icon: 'star' }
+        ];
+
+        let selectedColor = '#3b82f6', selectedIcon = 'book-open', deleteTargetId = null;
+        let filterValue = 'all', sortValue = 'manual';
+        
+        // --- Дыбыстар (Web Audio API) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playSound(type) {
+            if (!isSoundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            
+            if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'levelup') {
+                // Жеңіс/Деңгей дыбысы (Ding-ding!)
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+                osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.15); // C#5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.3); // E5
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+            }
+        }
+
+        const todayStr = (function(){ const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().split('T')[0]; })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme(); initSound(); updateGreeting(); setupEventListeners(); setupCustomSelects(); renderAll();
+        });
+
+        function saveData() { localStorage.setItem('aura_habits_kk', JSON.stringify(habits)); renderAll(); }
+        function saveStats() { localStorage.setItem('aura_stats_kk', JSON.stringify(userStats)); renderProfile(); renderAchievements(); }
+        
+        function calculateStreak(habit) { if (!habit.history) return 0; let streak = 0, d = new Date(); if (habit.history[todayStr]) streak++; d.setDate(d.getDate() - 1); while (habit.history[d.toISOString().split('T')[0]]) { streak++; d.setDate(d.getDate() - 1); } return streak; }
+        function calculateCompletionRate(habit) { if (!habit.history || !habit.createdDate) return 0; const start = new Date(habit.createdDate), end = new Date(); start.setHours(0,0,0,0); end.setHours(0,0,0,0); const totalDays = Math.ceil(Math.abs(end - start) / 86400000) + 1; const completedDays = Object.values(habit.history).filter(v => v).length; return totalDays === 0 ? 0 : Math.round((completedDays / totalDays) * 100); }
+        
+        function renderAll() { renderDashboard(); renderHabitsList(); renderProfile(); renderAchievements(); checkAchievements(); }
+
+        function updateGreeting() { const h = new Date().getHours(); document.getElementById('greeting-text').textContent = h < 12 ? 'Қайырлы таң!' : h < 18 ? 'Қайырлы күн!' : 'Қайырлы кеш!'; }
+        function initTheme() { document.documentElement.setAttribute('data-theme', currentTheme); document.querySelector('#theme-toggle i').className = currentTheme === 'dark' ? 'ph ph-sun' : 'ph ph-moon'; }
+        function initSound() { const btn = document.getElementById('sound-toggle'); if(isSoundEnabled) { btn.classList.add('active'); btn.classList.remove('muted'); btn.querySelector('i').className = 'ph ph-speaker-high'; } else { btn.classList.remove('active'); btn.classList.add('muted'); btn.querySelector('i').className = 'ph ph-speaker-slash'; } }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => { currentTheme = currentTheme === 'dark' ? 'light' : 'dark'; localStorage.setItem('aura_theme_kk', currentTheme); initTheme(); });
+        document.getElementById('sound-toggle').addEventListener('click', () => { isSoundEnabled = !isSoundEnabled; localStorage.setItem('aura_sound', isSoundEnabled); initSound(); playSound('pop'); });
+
+        // --- XP Және Деңгей Логикасы ---
+        function addXP(amount) {
+            userStats.xp += amount;
+            const xpNeeded = userStats.level * 100; // Келесі деңгейге жету формуласы
+            
+            if (userStats.xp >= xpNeeded) {
+                userStats.xp -= xpNeeded;
+                userStats.level++;
+                playSound('levelup');
+                showAchievementToast(`Жаңа Деңгей: LVL ${userStats.level}!`, 'Керемет нәтиже!');
+            }
+            saveStats();
+        }
+
+        function renderProfile() {
+            document.getElementById('user-lvl').textContent = userStats.level;
+            document.getElementById('user-xp-current').textContent = userStats.xp;
+            const xpNeeded = userStats.level * 100;
+            document.getElementById('user-xp-next').textContent = xpNeeded;
+            const pct = (userStats.xp / xpNeeded) * 100;
+            document.getElementById('user-xp-bar').style.width = `${pct}%`;
+        }
+
+        // --- Жетістіктер (Achievements) Логикасы ---
+        function unlockAchievement(id) {
+            if (!userStats.achievements.includes(id)) {
+                userStats.achievements.push(id);
+                saveStats();
+                const ach = ACHIEVEMENTS_DATA.find(a => a.id === id);
+                playSound('levelup');
+                showAchievementToast(`Құлпы ашылды: ${ach.title}`, ach.desc, ach.icon);
+            }
+        }
+
+        function checkAchievements() {
+            if (habits.length > 0) unlockAchievement('first_habit');
+            
+            let anyCompleted = false;
+            let maxGlobalStreak = 0;
+            
+            habits.forEach(h => {
+                const s = calculateStreak(h);
+                if (s > maxGlobalStreak) maxGlobalStreak = s;
+                if (h.history && Object.values(h.history).some(v => v)) anyCompleted = true;
+            });
+            
+            if (anyCompleted) unlockAchievement('first_done');
+            if (maxGlobalStreak >= 3) unlockAchievement('streak_3');
+            if (maxGlobalStreak >= 7) unlockAchievement('streak_7');
+            if (userStats.level >= 5) unlockAchievement('level_5');
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievements-grid');
+            grid.innerHTML = '';
+            ACHIEVEMENTS_DATA.forEach(ach => {
+                const isUnlocked = userStats.achievements.includes(ach.id);
+                const card = document.createElement('div');
+                card.className = `badge-card ${isUnlocked ? 'unlocked' : 'locked'}`;
+                card.innerHTML = `
+                    <div class="badge-icon"><i class="ph-fill ph-${ach.icon}"></i></div>
+                    <div class="badge-info">
+                        <h4>${ach.title}</h4>
+                        <p>${ach.desc}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function setupCustomSelects() {
+            document.querySelectorAll('.custom-select-wrapper').forEach(wrapper => {
+                const selectBtn = wrapper.querySelector('.custom-select'), selectedText = wrapper.querySelector('.selected-text'), items = wrapper.querySelectorAll('.select-item'), type = wrapper.dataset.type;
+                selectBtn.addEventListener('click', (e) => { e.stopPropagation(); document.querySelectorAll('.custom-select-wrapper').forEach(w => { if(w !== wrapper) w.classList.remove('active'); }); wrapper.classList.toggle('active'); });
+                items.forEach(item => { item.addEventListener('click', (e) => { e.stopPropagation(); selectedText.textContent = item.textContent; if (type === 'filter') filterValue = item.dataset.value; if (type === 'sort') sortValue = item.dataset.value; wrapper.classList.remove('active'); renderHabitsList(); }); });
+            });
+            document.addEventListener('click', () => document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('active')));
+        }
+
+        function renderDashboard() {
+            document.getElementById('stat-total').textContent = habits.length;
+            const compToday = habits.filter(h => h.history && h.history[todayStr]).length;
+            document.getElementById('stat-completed').textContent = compToday;
+            let bestStreak = 0; habits.forEach(h => { const s = calculateStreak(h); if(s > bestStreak) bestStreak = s; }); document.getElementById('stat-streak').textContent = bestStreak;
+            const dPercent = habits.length === 0 ? 0 : Math.round((compToday / habits.length) * 100); document.getElementById('daily-progress-text').textContent = `${dPercent}%`;
+            requestAnimationFrame(() => document.getElementById('daily-progress-ring').style.strokeDashoffset = 502 - (dPercent / 100) * 502);
+            const chart = document.getElementById('weekly-chart'); chart.innerHTML = '';
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(); d.setDate(d.getDate() - i); const dStr = d.toISOString().split('T')[0];
+                const count = habits.filter(h => h.history && h.history[dStr]).length, pct = habits.length === 0 ? 0 : (count / habits.length);
+                const col = document.createElement('div'); col.className = 'bar-col';
+                col.innerHTML = `<div class="bar-wrapper"><div class="bar-fill" style="${dStr !== todayStr ? 'background: var(--text-muted); box-shadow: none;' : ''}"></div></div><span style="${dStr === todayStr ? 'color: var(--text-main)' : ''}">${d.toLocaleDateString('kk-KZ', { weekday: 'short' })}</span>`;
+                chart.appendChild(col); setTimeout(() => requestAnimationFrame(() => col.querySelector('.bar-fill').style.transform = `scaleY(${pct})`), 50 + (6-i)*40);
+            }
+        }
+
+        let dragSourceIndex = null;
+
+        function renderHabitsList() {
+            const list = document.getElementById('habits-list');
+            const searchQ = document.getElementById('search-input').value.toLowerCase();
+            
+            let filtered = habits.map((h, i) => ({ ...h, originalIndex: i })).filter(h => h.name.toLowerCase().includes(searchQ));
+            if (filterValue === 'completed') filtered = filtered.filter(h => h.history && h.history[todayStr]);
+            else if (filterValue === 'pending') filtered = filtered.filter(h => !h.history || !h.history[todayStr]);
+
+            if (sortValue === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name));
+            else if (sortValue === 'streak') filtered.sort((a, b) => calculateStreak(b) - calculateStreak(a));
+
+            const isManualSort = (sortValue === 'manual' && searchQ === '' && filterValue === 'all');
+
+            list.innerHTML = '';
+            if (filtered.length === 0) { list.innerHTML = `<div class="empty-state"><i class="ph ph-wind"></i><h3>Әдеттер табылмады</h3><p>Іздеу шарттарын өзгертіңіз.</p></div>`; return; }
+
+            filtered.forEach((habit) => {
+                const isComp = habit.history && habit.history[todayStr];
+                const card = document.createElement('div'); card.className = `habit-card glass ${isManualSort ? 'draggable' : 'drag-disabled'}`;
+                const dragHandle = isManualSort ? `<div class="drag-handle"><i class="ph ph-dots-six-vertical"></i></div>` : '';
+
+                card.innerHTML = `
+                    <div class="habit-header">
+                        <div class="habit-title-group">
+                            ${dragHandle}
+                            <div class="habit-icon" style="background: linear-gradient(135deg, ${habit.color}, #00000044)"><i class="ph ph-${habit.icon}"></i></div>
+                            <div class="habit-info"><h3>${habit.name}</h3><p>${habit.category || 'Санат жоқ'}</p></div>
+                        </div>
+                        <div class="habit-actions">
+                            <button class="btn-icon" onclick="openHabitModal('${habit.id}')"><i class="ph ph-pencil-simple"></i></button>
+                            <button class="btn-icon" onclick="confirmDelete('${habit.id}')"><i class="ph ph-trash" style="color: var(--danger)"></i></button>
+                        </div>
+                    </div>
+                    <div class="habit-stats"><div class="streak-badge"><i class="ph ph-fire"></i> ${calculateStreak(habit)} күн қатарынан</div><div>${calculateCompletionRate(habit)}% Орындалу</div></div>
+                    <div class="check-area">
+                        <span style="color: ${isComp ? 'var(--success)' : 'inherit'}">${isComp ? 'Бүгінге орындалды' : 'Орындалды деп белгілеу'}</span>
+                        <label class="checkbox-wrapper"><input type="checkbox" onchange="toggleHabit('${habit.id}', this)" ${isComp ? 'checked' : ''}><div class="checkmark"><i class="ph ph-check"></i></div></label>
+                    </div>`;
+                
+                if (isManualSort) {
+                    card.draggable = true; card.dataset.index = habit.originalIndex;
+                    card.addEventListener('dragstart', function(e) { dragSourceIndex = parseInt(this.dataset.index); setTimeout(() => this.classList.add('dragging'), 0); e.dataTransfer.effectAllowed = 'move'; });
+                    card.addEventListener('dragend', function() { this.classList.remove('dragging'); });
+                    card.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('drag-over'); });
+                    card.addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
+                    card.addEventListener('drop', function(e) {
+                        e.preventDefault(); this.classList.remove('drag-over');
+                        const dropIndex = parseInt(this.dataset.index);
+                        if (dragSourceIndex === null || dragSourceIndex === dropIndex) return;
+                        const draggedHabit = habits.splice(dragSourceIndex, 1)[0];
+                        habits.splice(dropIndex, 0, draggedHabit); saveData();
+                    });
+                }
+                list.appendChild(card);
+            });
+        }
+
+        function toggleHabit(id, checkboxObj) {
+            const h = habits.find(x => x.id === id);
+            if (!h.history) h.history = {};
+            
+            const wasCompleted = !!h.history[todayStr];
+            h.history[todayStr] = !wasCompleted;
+            
+            if(!wasCompleted) {
+                playSound('pop'); 
+                addXP(15); // +15 XP орындағаны үшін
+                showToast(`+15 XP: Жарайсың! "${h.name}" орындалды.`, 'success');
+            } else {
+                // Егер орындалуды алып тастаса, XP-ді қайтару логикасын қосуға болады, бірақ оңай болу үшін қалдырамыз.
+            }
+            saveData();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('search-input').addEventListener('input', renderHabitsList);
+            document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', (e) => { e.preventDefault(); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active')); document.getElementById(`view-${btn.dataset.target}`).classList.add('active'); }));
+            document.querySelectorAll('.color-option').forEach(o => o.addEventListener('click', e => { document.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected')); e.target.classList.add('selected'); selectedColor = e.target.dataset.color; }));
+            document.querySelectorAll('.icon-option').forEach(o => o.addEventListener('click', e => { document.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected')); const t = e.target.closest('.icon-option'); t.classList.add('selected'); selectedIcon = t.dataset.icon; }));
+            document.getElementById('habit-form').addEventListener('submit', e => { e.preventDefault(); saveHabit(); });
+            document.getElementById('confirm-delete-btn').addEventListener('click', () => { habits = habits.filter(h => h.id !== deleteTargetId); saveData(); showToast('Әдет жойылды', 'danger'); closeModal('confirm-modal'); });
+        }
+
+        function openHabitModal(id = null) {
+            document.getElementById('habit-id').value = id || ''; document.getElementById('modal-title').textContent = id ? 'Әдетті өңдеу' : 'Жаңа әдет';
+            if (id) { const h = habits.find(x => x.id === id); document.getElementById('habit-name').value = h.name; document.getElementById('habit-category').value = h.category; selectedColor = h.color; document.querySelectorAll('.color-option').forEach(c => c.classList.toggle('selected', c.dataset.color === h.color)); selectedIcon = h.icon; document.querySelectorAll('.icon-option').forEach(i => i.classList.toggle('selected', i.dataset.icon === h.icon)); } 
+            else { document.getElementById('habit-form').reset(); document.querySelectorAll('.color-option')[0].click(); document.querySelectorAll('.icon-option')[0].click(); }
+            document.getElementById('habit-modal').classList.add('active');
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function saveHabit() {
+            const id = document.getElementById('habit-id').value, name = document.getElementById('habit-name').value.trim(), cat = document.getElementById('habit-category').value.trim();
+            if (!name) return;
+            if (id) { const h = habits.find(x => x.id === id); h.name = name; h.category = cat; h.color = selectedColor; h.icon = selectedIcon; showToast('Сәтті жаңартылды', 'success'); } 
+            else { habits.push({ id: Math.random().toString(36).substr(2,9), name, category: cat, color: selectedColor, icon: selectedIcon, createdDate: todayStr, history: {} }); showToast('Жаңа әдет қосылды!', 'success'); }
+            saveData(); closeModal('habit-modal');
+        }
+        function confirmDelete(id) { deleteTargetId = id; document.getElementById('confirm-modal').classList.add('active'); }
+        
+        function showToast(msg, type = 'success') { 
+            const t = document.createElement('div'); t.className = `toast ${type}`; 
+            t.innerHTML = `<i class="ph ${type === 'success' ? 'ph-check-circle' : 'ph-trash'}"></i><span>${msg}</span>`; 
+            document.getElementById('toast-container').appendChild(t); 
+            setTimeout(() => { t.style.animation = 'toastOut 0.5s var(--spring) forwards'; setTimeout(() => t.remove(), 500); }, 3000); 
+        }
+
+        // Жетістіктерге арналған арнайы Toast (хабарлама)
+        function showAchievementToast(title, desc, iconName = 'star') {
+            const t = document.createElement('div'); t.className = `toast achievement`; 
+            t.innerHTML = `
+                <i class="ph-fill ph-${iconName}"></i>
+                <div class="toast-content">
+                    <span class="toast-title">${title}</span>
+                    <span>${desc}</span>
+                </div>
+            `; 
+            document.getElementById('toast-container').appendChild(t); 
+            setTimeout(() => { t.style.animation = 'toastOut 0.5s var(--spring) forwards'; setTimeout(() => t.remove(), 500); }, 5000); 
+        }
+    </script>
+</body>
+</html>
